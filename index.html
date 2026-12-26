@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#111111">
+<title>Hertz · План</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#5f5f5f,#a0a0a0);--line:light-dark(#e6e6e6,#2a2a2a);--y:#ffd100;--out:light-dark(#0a7d2c,#4cd47a);--in:light-dark(#1556c4,#6aa3ff)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+header{background:#111;color:#fff;padding:14px 16px 0;padding-top:max(14px,env(safe-area-inset-top))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:760px;margin:auto}
+h1{margin:0;font-size:22px;font-weight:800}h1 b{background:var(--y);color:#111;padding:0 6px;border-radius:4px;margin-right:6px}
+.upd{font-size:13px;color:#bbb;text-align:right}
+nav{display:flex;gap:6px;max-width:760px;margin:12px auto 0}
+nav button{flex:1;font:600 16px inherit;font-family:inherit;padding:10px 6px;border:0;border-radius:10px 10px 0 0;background:#2a2a2a;color:#ddd;cursor:pointer;min-height:48px}
+nav button[aria-selected=true]{background:var(--y);color:#111}
+nav small{display:block;font-weight:400;font-size:13px}
+main{max-width:760px;margin:auto;padding:0 16px 40px}
+.sum{display:flex;gap:16px;flex-wrap:wrap;padding:14px 0;border-bottom:3px solid var(--y);font-size:15px}
+.sum b{font-size:22px}.o{color:var(--out)}.i{color:var(--in)}
+.hd{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 4px}
+h2{margin:0;font-size:20px}.hd span{font-size:13px;color:var(--mut)}
+h3{margin:12px 0 2px;font-size:13px;font-weight:600;color:var(--mut)}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:50px 22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.t{font-weight:800;font-variant-numeric:tabular-nums}.t small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.a{font-weight:800;font-size:18px;text-align:center}
+.car{font-weight:600}.who{color:var(--mut);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:12px;padding:3px 8px;border-radius:20px;white-space:nowrap}
+li.done .t,li.done .car,li.done .who{text-decoration:line-through;opacity:.5}
+li.done .tag{background:light-dark(#dff5e6,#163522);color:light-dark(#0a6b26,#4cd47a)}
+li.late .tag{background:light-dark(#fde2e1,#3a1716);color:light-dark(#a1221b,#ff8a80)}
+.empty{color:var(--mut);padding:10px 0}
+.note{font-size:13px;color:var(--mut);margin-top:24px}
+.out{font:inherit;font-size:13px;background:none;border:0;color:var(--mut);text-decoration:underline;padding:8px 0;cursor:pointer}
+#lock{position:fixed;inset:0;background:#111;color:#fff;display:grid;place-items:center;padding:24px}
+#lock[hidden]{display:none}
+#lock form{width:min(340px,100%);text-align:center;display:flex;flex-direction:column;gap:12px}
+#lock label{text-align:left;font-size:14px;color:#ccc;margin-top:8px}
+#lock input{font-size:16px;padding:14px;border-radius:10px;border:0}
+#lock button{font:800 16px inherit;font-family:inherit;padding:14px;border:0;border-radius:10px;background:var(--y);color:#111;min-height:48px;cursor:pointer}
+#err{color:#ff8a80;min-height:1.4em;margin:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="lock">
+ <form id="lf">
+  <h1><b>Hertz</b>План</h1>
+  <p style="margin:0;color:#ccc">Страница только для сотрудников Hertz Armenia.</p>
+  <label for="pw">Пароль</label>
+  <input id="pw" type="password" autocomplete="current-password" required>
+  <button id="go">Войти</button>
+  <p id="err" role="alert"></p>
+ </form>
+</div>
+<div id="app" hidden>
+ <header>
+  <div class="top"><h1><b>Hertz</b>План</h1><div class="upd" id="upd"></div></div>
+  <nav role="tablist">
+   <button role="tab" id="tab0" aria-selected="true">Сегодня<small id="d0"></small></button>
+   <button role="tab" id="tab1" aria-selected="false">Завтра<small id="d1"></small></button>
+  </nav>
+ </header>
+ <main>
+  <div id="view"></div>
+  <p class="note" id="note"></p>
+  <button class="out" id="logout">Выйти на этом телефоне</button>
+ </main>
+</div>
+<script>
+{
+const DATA = {"ct":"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","salt":"9LIbiTNPPz+3YgliB+YAdg==","iter":250000,"iv":"NIcFCpd8hQGwqkd0"};
+const KEY = 'hertzPlanPass';
+const $ = id => document.getElementById(id);
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+let plan = null, tab = 0;
+
+async function open(pass) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(DATA.salt), iterations: DATA.iter, hash: 'SHA-256'},
+    base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+  const buf = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(DATA.iv)}, key, b64(DATA.ct));
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+
+const dayLabel = iso => {
+  const d = new Date(iso + 'T12:00:00');
+  return d.toLocaleDateString('ru-RU', {weekday: 'short', day: 'numeric', month: 'long'});
+};
+
+function row(p, showPlace) {
+  const cls = p.done ? 'done' : p.late ? 'late' : '';
+  const tag = p.done ? '<span class="tag">✓ сделано</span>' : p.late ? '<span class="tag">не принята</span>' : '';
+  const who = (showPlace && p.place ? p.place + ' · ' : '') + p.who;
+  return `<li class="${cls}"><span class="t">${esc(p.t || '--:--')}${p.day ? `<small>${esc(p.day)}</small>` : ''}</span>` +
+    `<span class="a ${p.out ? 'o' : 'i'}">${p.out ? '→' : '←'}</span>` +
+    `<span><div class="car">${esc(p.car)}</div><div class="who">${esc(who)}</div></span>${tag}</li>`;
+}
+const list = (xs, showPlace) => xs.length ? `<ul>${xs.map(p => row(p, showPlace)).join('')}</ul>` : '<p class="empty">Нет</p>';
+const head = (t, s) => `<div class="hd"><h2>${t}</h2><span>${s}</span></div>`;
+
+function draw() {
+  const d = plan.days[tab], today = tab === 0, it = d.items;
+  const nOut = it.filter(p => p.out).length, done = it.filter(p => p.done).length;
+  const down = it.filter(p => p.g === 'down'), air = it.filter(p => p.g === 'air'), other = it.filter(p => p.g === 'other');
+  let h = `<div class="sum"><span class="o"><b>→ ${nOut}</b> выдач</span><span class="i"><b>← ${it.length - nOut}</b> возвратов</span>` +
+    (today ? `<span><b>✓ ${done}</b> из ${it.length} сделано</span>` : '') + `</div>`;
+  if (!it.length) h += '<p class="empty">На этот день выдач и возвратов нет.</p>';
+  if (down.length) h += head('Downtown · 60', down.length + ' дел') +
+    '<h3>Выдачи →</h3>' + list(down.filter(p => p.out)) + '<h3>Возвраты ←</h3>' + list(down.filter(p => !p.out));
+  if (air.length) h += head('Аэропорт · 50', air.length + ' дел, по времени') + list(air);
+  if (other.length) h += head('Другие места', String(other.length)) + list(other, true);
+  $('view').innerHTML = h;
+  for (const i of [0, 1]) $('tab' + i).setAttribute('aria-selected', String(i === tab));
+  try { sessionStorage.setItem('tab', tab); } catch (_) {}
+}
+
+function show(p) {
+  plan = p;
+  $('lock').hidden = true; $('app').hidden = false;
+  $('upd').textContent = 'обновлено ' + p.updatedDay + ' в ' + p.updated;
+  $('d0').textContent = dayLabel(p.days[0].date); $('d1').textContent = dayLabel(p.days[1].date);
+  $('note').textContent = (p.note ? p.note + ' ' : '') + 'Зачёркнуто то, что уже выдали или приняли по сайту договоров.';
+  try { tab = Number(sessionStorage.getItem('tab')) === 1 ? 1 : 0; } catch (_) {}
+  draw();
+}
+
+$('tab0').onclick = () => { tab = 0; draw(); };
+$('tab1').onclick = () => { tab = 1; draw(); };
+$('logout').onclick = () => { try { localStorage.removeItem(KEY); } catch (_) {} location.reload(); };
+$('lf').onsubmit = async ev => {
+  ev.preventDefault();
+  $('err').textContent = ''; $('go').disabled = true;
+  const pass = $('pw').value;
+  try {
+    const p = await open(pass);
+    try { localStorage.setItem(KEY, pass); } catch (_) {}
+    show(p);
+  } catch (_) {
+    $('err').textContent = 'Неверный пароль';
+  }
+  $('go').disabled = false;
+};
+
+(async () => {
+  let saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (_) {}
+  if (saved) { try { show(await open(saved)); } catch (_) { try { localStorage.removeItem(KEY); } catch (_) {} } }
+})();
+
+// the page is rebuilt every few minutes: reload when it is opened again or left open
+let shown = Date.now();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && Date.now() - shown > 5 * 60e3) location.reload();
+});
+setInterval(() => { if (document.visibilityState === 'visible' && plan) location.reload(); }, 10 * 60e3);
+}
+</script>
+</body>
+</html>
